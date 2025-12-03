@@ -70,7 +70,7 @@
                     </div>
                     <div class="flex items-center justify-between mt-3 pt-3 border-t border-base-300">
                         <div class="badge badge-ghost badge-sm">Stock: {{ $product->stock }}</div>
-                        <a href="{{ route('shop.product', $product->id) }}" class="btn btn-primary btn-sm">View Details</a>
+                        <a href="{{ route('shop.show', $product) }}" class="btn btn-primary btn-sm">View Details</a>
                     </div>
                 </div>
             </div>

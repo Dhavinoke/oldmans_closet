@@ -15,9 +15,7 @@ return new class extends Migration
             $table->text('description')->nullable();
             $table->decimal('price', 10, 2);
             $table->enum('condition', ['new', 'like_new', 'good', 'fair'])->default('good');
-            $table->string('size')->nullable();
             $table->integer('stock')->default(0);
-            $table->string('whatsapp_link')->nullable();
             $table->timestamps();
         });
     }

@@ -9,65 +9,100 @@ use Illuminate\Http\Request;
 class ShopController extends Controller
 {
     /**
-     * Display the shop homepage.
+     * Display shop index page.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $categories = Category::withCount('products')->get();
-        $featuredProducts = Product::with(['category', 'images'])
-            ->where('stock', '>', 0)
-            ->latest()
-            ->take(8)
-            ->get();
-        
-        // Return shop.index instead of dashboard
-        return view('shop.index', compact('categories', 'featuredProducts'));
-    }
+        $query = Product::with('images', 'category')->inStock();
 
-    /**
-     * Display products by category.
-     */
-    public function category(Category $category)
-    {
-        $categories = Category::withCount('products')->get();
-        $products = Product::with(['category', 'images'])
-            ->where('category_id', $category->id)
-            ->where('stock', '>', 0)
-            ->paginate(12);
-        
-        return view('shop.category', compact('category', 'categories', 'products'));
-    }
+        // Search
+        if ($request->filled('search')) {
+            $query->search($request->search);
+        }
 
-    /**
-     * Display product details.
-     */
-    public function product(Product $product)
-    {
-        $product->load(['category', 'images']);
-        $relatedProducts = Product::with(['category', 'images'])
-            ->where('category_id', $product->category_id)
-            ->where('id', '!=', $product->id)
-            ->where('stock', '>', 0)
+        // Category filter
+        if ($request->filled('category')) {
+            $category = Category::where('slug', $request->category)->first();
+            if ($category) {
+                $query->byCategory($category->id);
+            }
+        }
+
+        // Condition filter
+        if ($request->filled('condition')) {
+            $query->where('condition', $request->condition);
+        }
+
+        // Sorting
+        switch ($request->get('sort')) {
+            case 'price_low':
+                $query->orderBy('price', 'asc');
+                break;
+            case 'price_high':
+                $query->orderBy('price', 'desc');
+                break;
+            case 'name':
+                $query->orderBy('name', 'asc');
+                break;
+            case 'newest':
+            default:
+                $query->orderBy('created_at', 'desc');
+                break;
+        }
+
+        $products = $query->paginate(12);
+        $categories = Category::withCount('products')->get();
+        
+        // Get featured products (newest arrivals)
+        $featuredProducts = Product::with('images', 'category')
+            ->inStock()
+            ->orderBy('created_at', 'desc')
             ->take(4)
             ->get();
-        
-        return view('shop.product', compact('product', 'relatedProducts'));
+
+        return view('shop.index', compact('products', 'categories', 'featuredProducts'));
     }
 
     /**
-     * Search products.
+     * Display category page.
      */
-    public function search(Request $request)
+    public function category(Request $request, Category $category)
     {
-        $query = $request->input('q');
-        $categories = Category::withCount('products')->get();
-        
-        $products = Product::with(['category', 'images'])
-            ->where('name', 'like', "%{$query}%")
-            ->orWhere('description', 'like', "%{$query}%")
-            ->where('stock', '>', 0)
-            ->paginate(12);
-        
-        return view('shop.search', compact('products', 'categories', 'query'));
+        $query = $category->products()->with('images')->inStock();
+
+        // Condition filter
+        if ($request->filled('condition')) {
+            $query->where('condition', $request->condition);
+        }
+
+        // Sorting
+        switch ($request->get('sort')) {
+            case 'price_low':
+                $query->orderBy('price', 'asc');
+                break;
+            case 'price_high':
+                $query->orderBy('price', 'desc');
+                break;
+            case 'name':
+                $query->orderBy('name', 'asc');
+                break;
+            case 'newest':
+            default:
+                $query->orderBy('created_at', 'desc');
+                break;
+        }
+
+        $products = $query->paginate(12);
+
+        return view('shop.category', compact('category', 'products'));
+    }
+
+    /**
+     * Display product detail page.
+     */
+    public function show(Product $product)
+    {
+        $product->load('images', 'category');
+        return view('shop.product', compact('product'));
     }
 }

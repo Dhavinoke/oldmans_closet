@@ -9,12 +9,12 @@ use Illuminate\Support\Facades\Auth;
 // Shop Routes - Homepage (Public)
 Route::get('/', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/category/{category:slug}', [ShopController::class, 'category'])->name('shop.category');
-Route::get('/product/{product}', [ShopController::class, 'product'])->name('shop.product');
+Route::get('/product/{product}', [ShopController::class, 'show'])->name('shop.show');
 Route::get('/search', [ShopController::class, 'search'])->name('shop.search');
 
 // User Dashboard (protected)
 Route::get('/dashboard', function () {
-    return view('user.dashboard');
+    return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 // Cart Routes (protected)

@@ -22,9 +22,7 @@ class Product extends Model
         'description',
         'price',
         'condition',
-        'size',
         'stock',
-        'whatsapp_link',
     ];
 
     /**
@@ -58,7 +56,7 @@ class Product extends Model
      */
     public function sales(): HasMany
     {
-        return $this->hasMany(Sale::class);
+        return $this->hasMany(Sales::class);
     }
 
     /**
