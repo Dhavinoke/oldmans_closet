@@ -11,7 +11,9 @@
                         </div>
                         <div class="hidden sm:block">
                             <h1 class="text-xl font-bold text-white">Oldman's Closet</h1>
-                            <p class="text-xs text-white/80">Welcome, {{ Auth::user()->name }}! 👋</p>
+                                @auth
+                                    <p class="text-xs text-white/80">Welcome, {{ Auth::user()->name }}! 👋</p>
+                                @endauth
                         </div>
                     </a>
                 </div>

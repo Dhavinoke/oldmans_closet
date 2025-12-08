@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ config('app.name', 'Laravel') }} - Thrift Store</title>
+    <title>{{ config('app.name', 'Oldman\'s Closet') }}</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.bunny.net">
@@ -14,65 +14,48 @@
     <!-- Scripts -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-base-100">
-    <!-- Navbar -->
-    <div class="navbar bg-base-200 shadow-lg sticky top-0 z-50">
-        <div class="navbar-start">
-            <div class="dropdown">
-                <label tabindex="0" class="btn btn-ghost lg:hidden">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h8m-8 6h16" />
-                    </svg>
-                </label>
-                <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
-                    <li><a href="{{ route('shop.index') }}">Home</a></li>
-                    @foreach($categories ?? [] as $cat)
-                    <li><a href="{{ route('shop.category', $cat->slug) }}">{{ $cat->name }}</a></li>
-                    @endforeach
-                </ul>
-            </div>
-            <a href="{{ route('shop.index') }}" class="btn btn-ghost text-xl">🛍️ Oldman's Closet</a>
-        </div>
-        
-        <div class="navbar-center hidden lg:flex">
-            <ul class="menu menu-horizontal px-1">
-                <li><a href="{{ route('shop.index') }}">Home</a></li>
-                @foreach($categories ?? [] as $cat)
-                <li><a href="{{ route('shop.category', $cat->slug) }}">{{ $cat->name }}</a></li>
+<body class="font-sans antialiased">
+    <div class="min-h-screen bg-base-100">
+        @include('layouts.shop-navigation')
+
+        <!-- Page Content -->
+        <main>
+            @yield('content')
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer p-10 bg-base-200 text-base-content mt-16">
+            <div>
+                <span class="footer-title">Shop</span> 
+                <a href="{{ route('shop.index') }}" class="link link-hover">All Products</a>
+                @php
+                    $footerCategories = \App\Models\Category::withCount('products')->take(3)->get();
+                @endphp
+                @foreach($footerCategories as $category)
+                <a href="{{ route('shop.category', $category->slug) }}" class="link link-hover">{{ $category->name }}</a>
                 @endforeach
-            </ul>
-        </div>
-        
-        <div class="navbar-end gap-2">
-            <!-- Search -->
-            <form action="{{ route('shop.search') }}" method="GET" class="form-control hidden md:block">
-                <input type="text" name="q" placeholder="Search..." class="input input-bordered w-full md:w-auto" />
-            </form>
-            
-            @auth
-            <a href="{{ route('dashboard') }}" class="btn btn-sm btn-primary">My Account</a>
-            @else
-            <a href="{{ route('login') }}" class="btn btn-sm btn-ghost">Login</a>
-            <a href="{{ route('register') }}" class="btn btn-sm btn-primary">Sign Up</a>
-            @endauth
-        </div>
+            </div> 
+            <div>
+                <span class="footer-title">Company</span> 
+                <a class="link link-hover">About us</a>
+                <a class="link link-hover">Contact</a>
+            </div> 
+            <div>
+                <span class="footer-title">Legal</span> 
+                <a class="link link-hover">Terms of Service</a>
+                <a class="link link-hover">Privacy Policy</a>
+            </div>
+        </footer>
+        <footer class="footer px-10 py-4 border-t bg-base-200 text-base-content border-base-300">
+            <div class="items-center grid-flow-col">
+                <p>© {{ date('Y') }} Oldman's Closet. All rights reserved.</p>
+            </div> 
+            <div class="md:place-self-center md:justify-self-end">
+                <div class="grid grid-flow-col gap-4">
+                    <span class="text-sm">Made with ❤️</span>
+                </div>
+            </div>
+        </footer>
     </div>
-
-    <!-- Main Content -->
-    <main class="min-h-screen">
-        @yield('content')
-    </main>
-
-    <!-- Footer -->
-    <footer class="footer footer-center p-10 bg-base-200 text-base-content rounded mt-10">
-        <nav class="grid grid-flow-col gap-4">
-            <a href="{{ route('shop.index') }}" class="link link-hover">Home</a>
-            <a class="link link-hover">About us</a>
-            <a class="link link-hover">Contact</a>
-        </nav>
-        <aside>
-            <p>Copyright © {{ date('Y') }} - All right reserved by {{ config('app.name') }}</p>
-        </aside>
-    </footer>
 </body>
 </html>

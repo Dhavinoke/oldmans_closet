@@ -16,7 +16,7 @@
     </head>
     <body class="font-sans antialiased bg-base-200">
         <div class="min-h-screen">
-            @include('layouts.navigation')
+            @include('layouts.shop-navigation')
 
             <!-- Page Heading -->
             @hasSection('header')

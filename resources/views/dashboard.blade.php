@@ -1,21 +1,4 @@
 <x-app-layout>
-    <x-slot name="header">
-        <div class="flex items-center justify-between">
-            <div>
-                <h2 class="text-3xl font-bold text-white drop-shadow-lg">
-                    Welcome, {{ Auth::user()->name }}! 🎉
-                </h2>
-                <p class="text-sm text-primary-content/80 mt-1">Manage your shopping experience</p>
-            </div>
-            <a href="{{ route('shop.index') }}" class="btn btn-ghost text-white gap-2">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
-                </svg>
-                Back to Shop
-            </a>
-        </div>
-    </x-slot>
-
     <div class="py-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             
